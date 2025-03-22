@@ -276,3 +276,6 @@ func GetMinFloat64(v ...float64) float64 {
 	}
 	return min
 }
+func Int64toStringWithExponent(v int64, exponent int) string {
+	return strconv.FormatFloat(float64(v)*math.Pow10(exponent), 'f', -1, 64)
+}

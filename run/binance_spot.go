@@ -9,6 +9,8 @@ import (
 	"marketsub/jcdhttp"
 	"marketsub/jcdlog"
 	"marketsub/jcdws"
+	"marketsub/sbews"
+	"marketsub/spot_stream"
 	"marketsub/util"
 	"sort"
 	"strconv"
@@ -21,6 +23,7 @@ import (
 
 type BinanceSpotExchange struct {
 	ctx              context.Context
+	ed25519ApiKey    string
 	localIP          string   //绑定的本地IP,如果为空，则证明是单ip模式
 	symbolsInitFlag  bool     // 交易对信息是否初始化
 	baseHTTPUrl      string   // baseUrl
@@ -29,10 +32,11 @@ type BinanceSpotExchange struct {
 	symbols          []string //所有交易对
 }
 
-func NewBinanceSpotExchange(ctx context.Context, localIP string) (*BinanceSpotExchange, error) {
+func NewBinanceSpotExchange(ctx context.Context, localIP, ed25519ApiKey string) (*BinanceSpotExchange, error) {
 	exchange := &BinanceSpotExchange{
 		ctx:              ctx,
 		localIP:          localIP,
+		ed25519ApiKey:    ed25519ApiKey,
 		symbolsInitFlag:  false,
 		baseHTTPUrl:      "https://api.binance.com",
 		baseStreamUrl:    "wss://stream.binance.com:443",
@@ -231,5 +235,13 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			callback,
 			e.wsErrorHandler)
 	}
-
+}
+func (e *BinanceSpotExchange) SubHightSBEBestPriceStream(localIPs, symbols []string, dupCountPerIp int, callback func(*spot_stream.BestBidAskStreamEvent, time.Time), isGoroutine bool) error {
+	baseurl := "wss://stream-sbe.binance.com/stream?streams="
+	streams := make([]string, 0, len(symbols))
+	for _, symbol := range symbols {
+		streams = append(streams, strings.ToLower(symbol)+"@bestBidAsk")
+	}
+	return sbews.OpenHightSBEBestPriceWs(e.ctx, baseurl, e.ed25519ApiKey, streams, 400, dupCountPerIp, nil, e.wsHeartFunc, 20*time.Second,
+		isGoroutine, localIPs, 120, callback, e.wsErrorHandler)
 }
