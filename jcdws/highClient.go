@@ -258,16 +258,20 @@ func OpenHightWs(
 		id2ScoresMap         = make(map[string]*atomic.Int64)   // wsid到分数的映射。
 		btFastUpdateIDMap    = make(map[string]*FastUpdateID)   // 最优挂单频道到FastUpdateID的映射。
 		tradeFastUpdateIDMap = make(map[string]*FastUpdateID)   // 逐笔交易频道到FastUpdateID的映射。
+		depthFastUpdateIDMap = make(map[string]*FastUpdateID)   // 深度频道到FastUpdateID的映射。
 		scoresUnResetFlag    = &atomic.Bool{}                   //ip分数是否未处于重置状态
 	)
 	scoresUnResetFlag.Store(false) //默认处于重置状态
 
 	// 初始化map的键
 	for _, s := range streams {
-		arr := strings.Split(s, "@")
-		s := strings.ToUpper(arr[0])
-		btFastUpdateIDMap[s] = NewUpdateID()
-		tradeFastUpdateIDMap[s] = NewUpdateID()
+		arr := strings.Split(s, "/")
+		if len(arr) != 3 {
+			panic("streams format err")
+		}
+		btFastUpdateIDMap[arr[0]] = NewUpdateID()
+		tradeFastUpdateIDMap[arr[1]] = NewUpdateID()
+		depthFastUpdateIDMap[arr[2]] = NewUpdateID()
 	}
 
 	// 封装 计分回调函数
@@ -281,11 +285,14 @@ func OpenHightWs(
 			jcdlog.LogString(jcdlog.Debug, "msg=scoringCallback ParseBytes err", "wsID="+wsID, "msg="+string(msg))
 			return
 		}
-		if bytes.HasSuffix(data.GetStringBytes("stream"), []byte("@bookTicker")) {
+
+		streamName := data.GetStringBytes("stream")
+
+		if bytes.HasSuffix(streamName, []byte("@bookTicker")) {
 			//最优挂单
 			updateID := data.GetInt64("data", "u")
 			symbol := string(data.GetStringBytes("data", "s"))
-			ok, newer := btFastUpdateIDMap[symbol].Set(updateID)
+			ok, newer := btFastUpdateIDMap[string(streamName)].Set(updateID)
 			if ok {
 				if newer && symbol == "BTCUSDT" {
 					//计分频道
@@ -297,10 +304,18 @@ func OpenHightWs(
 				//只执行最新updateid的数据
 				callback(msg, recvTime)
 			}
-		} else {
+		} else if bytes.HasSuffix(data.GetStringBytes("stream"), []byte("@trade")) {
 			//逐笔交易
-			updateID := data.GetInt64("data", "t") //交易ID
-			ok, _ := tradeFastUpdateIDMap[string(data.GetStringBytes("data", "s"))].Set(updateID)
+			updateID := data.GetInt64("data", "t") // 交易ID
+			ok, _ := tradeFastUpdateIDMap[string(streamName)].Set(updateID)
+			if ok {
+				//只执行最新updateid的数据
+				callback(msg, recvTime)
+			}
+		} else {
+			//深度行情
+			updateID := data.GetInt64("data", "lastUpdateId") // 交易ID
+			ok, _ := depthFastUpdateIDMap[string(streamName)].Set(updateID)
 			if ok {
 				//只执行最新updateid的数据
 				callback(msg, recvTime)

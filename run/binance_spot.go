@@ -171,7 +171,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 	streams := make([]string, 0, len(symbols))
 	for _, symbol := range symbols {
 		sl := strings.ToLower(symbol)
-		streams = append(streams, fmt.Sprintf("%s@bookTicker/%s@trade", sl, sl))
+		streams = append(streams, fmt.Sprintf("%s@bookTicker/%s@trade/%s@depth20@100ms", sl, sl, sl))
 	}
 	checkSlowestIp := 120 // 高速行情时检查最慢IP间隔 s
 	// 1. WebSocket服务器地址。
@@ -189,7 +189,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			e.ctx,
 			url,
 			streams,
-			400,
+			200,
 			dupCountPerIp,
 			nil,
 			e.wsHeartFunc,
@@ -204,7 +204,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			e.ctx,
 			url,
 			streams,
-			400,
+			200,
 			dupCountPerIp,
 			nil,
 			e.wsHeartFunc,
@@ -224,7 +224,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			e.ctx,
 			url,
 			streams,
-			400,
+			200,
 			dupCountPerIp,
 			nil,
 			e.wsHeartFunc,
