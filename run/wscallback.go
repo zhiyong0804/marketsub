@@ -21,6 +21,7 @@ func sbeBooktickerCallback(bd *spot_stream.BestBidAskStreamEvent, recvTime time.
 		"recvTime="+recvTime.Format("2006-01-02T15:04:05.000000Z"),
 		"BN_SBE_TICKER",
 		"symbol="+string(bd.Symbol),
+		"evenTime="+strconv.FormatInt(bd.EventTime, 10),
 		"updateId="+strconv.FormatInt(bd.BookUpdateId, 10),
 		"askPrice="+util.Int64toStringWithExponent(bd.AskPrice, int(bd.PriceExponent)),
 		"askQty="+util.Int64toStringWithExponent(bd.AskQty, int(bd.QtyExponent)),
