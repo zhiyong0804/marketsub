@@ -21,23 +21,39 @@ import (
 
 type FastUpdateID struct {
 	updateID int64
+	cache    [16]int64 //16个缓存，防止漏数据
 	l        *sync.Mutex
 }
 
 func NewUpdateID() *FastUpdateID {
 	return &FastUpdateID{
 		updateID: 0,
+		cache:    [16]int64{0},
 		l:        new(sync.Mutex),
 	}
 }
-func (s *FastUpdateID) Set(v int64) (bool, int64) {
+
+// 返回是否是之前没有的数据以及是否是新的数据
+func (s *FastUpdateID) Set(v int64) (bool, bool) {
 	s.l.Lock()
 	defer s.l.Unlock()
 	if s.updateID < v {
 		s.updateID = v
-		return true, s.updateID
+		s.cache[v&15] = v
+		return true, true
 	}
-	return false, s.updateID
+	//s.updateID >= v
+	l := s.updateID - v
+	if l == 0 || l > 16 {
+		return false, false //相差超过16的数据丢弃
+	}
+	i := v & 15 //v%16 认为updateId是连续递增的
+	if s.cache[i] != v {
+		s.cache[i] = v
+		return true, false
+	}
+
+	return false, false
 }
 
 // 参数说明：
@@ -448,9 +464,9 @@ func OpenHightSBEBestPriceWs(
 		symbol := string(data.Symbol)
 		isScoringMsg := symbol == "BTCUSDT"
 		//jcdlog.LogString(jcdlog.Debug, "msg=scoringCallback", "wsID="+wsID, "updateID="+strconv.Itoa(int(updateID)), "stream="+string(stream))
-		ok, _ := symbolToFastUpdateIDMap[symbol].Set(data.BookUpdateId)
+		ok, newer := symbolToFastUpdateIDMap[symbol].Set(data.BookUpdateId)
 		if ok {
-			if isScoringMsg {
+			if newer && isScoringMsg {
 				if scoresUnResetFlag.Load() {
 					//jcdlog.LogString(jcdlog.Debug, "msg=scoringCallback", "wsID="+wsID, "add store")
 					id2ScoresMap[wsID].Add(1)
