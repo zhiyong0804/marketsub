@@ -266,12 +266,12 @@ func OpenHightWs(
 	// 初始化map的键
 	for _, s := range streams {
 		arr := strings.Split(s, "/")
-		if len(arr) != 3 {
+		if len(arr) != 2 {
 			panic("streams format err")
 		}
-		btFastUpdateIDMap[arr[0]] = NewUpdateID()
-		tradeFastUpdateIDMap[arr[1]] = NewUpdateID()
-		depthFastUpdateIDMap[arr[2]] = NewUpdateID()
+		// btFastUpdateIDMap[arr[0]] = NewUpdateID()
+		tradeFastUpdateIDMap[arr[0]] = NewUpdateID()
+		depthFastUpdateIDMap[arr[1]] = NewUpdateID()
 	}
 
 	// 封装 计分回调函数

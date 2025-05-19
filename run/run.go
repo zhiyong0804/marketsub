@@ -25,6 +25,8 @@ func Start(ctx context.Context) {
 	symbolstrs := strings.Join(symbols, ",")
 	symbolen := len(symbols)
 	jcdlog.LogString(jcdlog.Info, "msg=SubFastWsStreams symbols="+symbolstrs, "len="+strconv.Itoa(symbolen))
+
+	
 	err = spotExchange.SubFastWsStreams([]string{""}, symbols, 6, wsBooktickerCallback, false, true)
 	if err != nil {
 		msg := "system will stop,SubFastWsStreams err=" + err.Error() +
