@@ -166,7 +166,7 @@ func (e *BinanceSpotExchange) wsErrorHandler(err error) {
 	jcdlog.LogString(jcdlog.Warning, "msg=ws error	error="+err.Error())
 }
 
-func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCountPerIp int, callback func([]byte, time.Time), useDataDomain, isGoroutine bool) error {
+func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, remoteIpPort string, dupCountPerIp int, callback func([]byte, time.Time), useDataDomain, isGoroutine bool) error {
 	url := e.baseStreamUrl + "/stream?streams="
 	streams := make([]string, 0, len(symbols))
 	for _, symbol := range symbols {
@@ -196,6 +196,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			60*time.Second,
 			isGoroutine,
 			localIPs,
+			remoteIpPort,
 			checkSlowestIp,
 			callback,
 			e.wsErrorHandler)
@@ -211,6 +212,7 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			60*time.Second,
 			isGoroutine,
 			localIPs,
+			remoteIpPort,
 			checkSlowestIp,
 			callback,
 			e.wsErrorHandler)
@@ -231,17 +233,18 @@ func (e *BinanceSpotExchange) SubFastWsStreams(localIPs, symbols []string, dupCo
 			60*time.Second,
 			isGoroutine,
 			localIPs,
+			remoteIpPort,
 			checkSlowestIp,
 			callback,
 			e.wsErrorHandler)
 	}
 }
-func (e *BinanceSpotExchange) SubHightSBEBestPriceStream(localIPs, symbols []string, dupCountPerIp int, callback func(*spot_stream.BestBidAskStreamEvent, time.Time), isGoroutine bool) error {
+func (e *BinanceSpotExchange) SubHightSBEBestPriceStream(localIPs, symbols []string, remoteIpPort string, dupCountPerIp int, callback func(*spot_stream.BestBidAskStreamEvent, time.Time), isGoroutine bool) error {
 	baseurl := "wss://stream-sbe.binance.com/stream?streams="
 	streams := make([]string, 0, len(symbols))
 	for _, symbol := range symbols {
 		streams = append(streams, strings.ToLower(symbol)+"@bestBidAsk")
 	}
 	return sbews.OpenHightSBEBestPriceWs(e.ctx, baseurl, e.ed25519ApiKey, streams, 400, dupCountPerIp, nil, e.wsHeartFunc, 20*time.Second,
-		isGoroutine, localIPs, 120, callback, e.wsErrorHandler)
+		isGoroutine, localIPs, remoteIpPort, 120, callback, e.wsErrorHandler)
 }

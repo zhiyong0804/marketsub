@@ -26,8 +26,7 @@ func Start(ctx context.Context) {
 	symbolen := len(symbols)
 	jcdlog.LogString(jcdlog.Info, "msg=SubFastWsStreams symbols="+symbolstrs, "len="+strconv.Itoa(symbolen))
 
-	
-	err = spotExchange.SubFastWsStreams([]string{""}, symbols, 6, wsBooktickerCallback, false, true)
+	err = spotExchange.SubFastWsStreams([]string{""}, symbols, "", 6, wsBooktickerCallback, false, true)
 	if err != nil {
 		msg := "system will stop,SubFastWsStreams err=" + err.Error() +
 			"	serverId=" + g.ServerId + "	serverIp=" + g.ServerIp
@@ -35,7 +34,8 @@ func Start(ctx context.Context) {
 		g.StopServer(msg)
 		return
 	}
-	err = spotExchange.SubHightSBEBestPriceStream([]string{""}, symbols, 6, sbeBooktickerCallback, true)
+
+	err = spotExchange.SubHightSBEBestPriceStream([]string{""}, symbols, "", 6, sbeBooktickerCallback, true)
 	if err != nil {
 		msg := "system will stop,SubFastWsStreams err=" + err.Error() +
 			"	serverId=" + g.ServerId + "	serverIp=" + g.ServerIp
