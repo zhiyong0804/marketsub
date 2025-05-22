@@ -511,7 +511,7 @@ func OpenHightSBEBestPriceWs(
 	}
 
 	// 启动检测，找出最慢的ip，断开对应的所有ws连接，重新打开
-	if len(id2ScoresMap) > 0 && checkSlowestInterval > 0 {
+	if dupCountPerIp > 1 && len(id2ScoresMap) > 0 && checkSlowestInterval > 0 {
 		jcdlog.LogString(jcdlog.Debug, "msg=start the check slowest")
 		go func() {
 			ticker := time.NewTicker(time.Second * time.Duration(checkSlowestInterval))
