@@ -2,6 +2,6 @@ sbe_ticker: true # 是否打开SBE最优行情
 ws_depth_and_trade: true # 是否打开WebSocket深度和逐笔
 all_symbols: true # 是否打开所有交易对
 only_symbol: "BTCUSDT" # 如果不打开所有交易对，则指定交易对
-sbe_service_ip: "13.112.196.245" # 指定连接SBE服务端IP
+sbe_service_ip: "13.112.196.245:443" # 指定连接SBE服务端IP
 ws_service_ip: "" # 指定连接WebSocket服务端IP
 client_count: 1 # 连接数量
