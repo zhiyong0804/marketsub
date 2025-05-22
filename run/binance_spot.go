@@ -248,3 +248,24 @@ func (e *BinanceSpotExchange) SubHightSBEBestPriceStream(localIPs, symbols []str
 	return sbews.OpenHightSBEBestPriceWs(e.ctx, baseurl, e.ed25519ApiKey, streams, 400, dupCountPerIp, nil, e.wsHeartFunc, 20*time.Second,
 		isGoroutine, localIPs, remoteIpPort, 120, callback, e.wsErrorHandler)
 }
+func (e *BinanceSpotExchange) SubApi(callcheck func([]byte, time.Time)) (sendC chan any, stopC chan any, err error) {
+	// 1. WebSocket服务器地址。
+	// 2. 订阅的频道列表。
+	// 4. 每个连接的频道数量（防止单个连接订阅的频道数量超过限制）
+	// 5. 登录并订阅的函数
+	// 6. 心跳函数
+	// 7. 心跳时间
+	// 8. 是否使用协程处理消息
+	// 9. 本地IP列表
+	// 10. 每个本地IP的连接数量
+	// 11 数据处理回调函数
+	return jcdws.OpenWs(
+		e.ctx,
+		"wss://ws-api.binance.com:443/ws-api/v3?timeUnit=MICROSECOND",
+		nil,
+		e.wsHeartFunc,
+		60*time.Second,
+		callcheck,
+		e.wsErrorHandler,
+		true)
+}

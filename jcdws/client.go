@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -97,7 +98,12 @@ func OpenWs(
 				return
 			case msg := <-writeC:
 				if conn != nil {
-					msgByte, _ := jsoniter.Marshal(msg)
+
+					msgMap := msg.(map[string]string)
+					nowID := strconv.FormatInt(time.Now().UnixMicro(), 10) + "-" + msgMap["id"]
+					msgMap["id"] = nowID
+
+					msgByte, _ := jsoniter.Marshal(msgMap)
 					err := conn.WriteMessage(websocket.TextMessage, msgByte)
 					if err != nil {
 						if flag {

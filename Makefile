@@ -1,4 +1,4 @@
-APP_NAME="marketsub"
+APP_NAME="marketsub-sbe-8lu"
 
 .PHONY: arm
 arm:
