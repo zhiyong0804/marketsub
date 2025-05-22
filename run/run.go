@@ -86,10 +86,5 @@ func InitConfig() {
 		panic(err)
 	}
 
-	fmt.Printf("cfg=%+v\n", Config)
-
 	jcdlog.LogString(jcdlog.Debug, fmt.Sprintf("msg=InitConfig cfg=%+v", Config))
-
-	panic("end")
-
 }
