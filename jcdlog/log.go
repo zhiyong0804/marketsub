@@ -9,6 +9,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -38,17 +40,17 @@ var (
 func buildString(logL MyLogLevel, msg ...string) string {
 	builder := strings.Builder{}
 	builder.WriteString("\n")
-	// builder.WriteString(time.Now().UTC().Format("2006-01-02T15:04:05.000000Z"))
-	// builder.WriteString("\t")
-	// builder.WriteString(string(logL))
-	// builder.WriteString("\t")
+	builder.WriteString(time.Now().UTC().Format("2006-01-02T15:04:05.000000Z"))
+	builder.WriteString("\t")
+	builder.WriteString(string(logL))
+	builder.WriteString("\t")
 
-	// _, file, line, _ := runtime.Caller(2)
-	// relativePath, err := filepath.Rel(ProjectRootPath, file)
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
-	//builder.WriteString(relativePath + ":" + strconv.Itoa(line))
+	_, file, line, _ := runtime.Caller(2)
+	relativePath, err := filepath.Rel(ProjectRootPath, file)
+	if err != nil {
+		log.Fatal(err)
+	}
+	builder.WriteString(relativePath + ":" + strconv.Itoa(line))
 	for _, s := range msg {
 		builder.WriteString(s)
 		builder.WriteString("\t")
