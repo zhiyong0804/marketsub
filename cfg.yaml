@@ -1,7 +1,15 @@
 sbe_ticker: true # 是否打开SBE最优行情
-ws_depth_and_trade: true # 是否打开WebSocket深度和逐笔
-all_symbols: true # 是否打开所有交易对
+ws_depth_and_trade: false # 是否打开WebSocket深度和逐笔
+ws_api: false # 是否打开wsAPI连接（获取币安服务器时间或者下单时使用，只有打开了SBE最优才能使用）
+
+all_symbols: false # 是否打开所有交易对
 only_symbol: "BTCUSDT" # 如果不打开所有交易对，则指定交易对
-sbe_service_ip: "13.112.196.245:443" # 指定连接SBE服务端IP
-ws_service_ip: "" # 指定连接WebSocket服务端IP
+
+ws_service_ip: "" # 指定连接WebSocket服务端IP（ip:端口）
+sbe_service_ip: "" # 指定连接SBE服务端IP（ip:端口）
+wsapi_service_ip: "" # 指定连接wsApi服务端IP（ip:端口）
 client_count: 1 # 连接数量
+
+wsapi_get_bn_time: true # 是否是接收到被1000整除的updateID后获取币安时间，如果不是，则为下单
+ed25519_api_key: "VyLsG5QxVxmpO7PS9JeP4FMKYzM6d6uZVMEjSGEkFmPYLRw9nF6sWYzDCQqWqYPf" # 你的API Key
+ed25519_api_secret: "MC4CAQAwBQYDK2VwBCIEIMuUAhkXbBR344R0GhJLbW6Kyhl5lYv/yS/tryxZxk05" # 你的API Secret

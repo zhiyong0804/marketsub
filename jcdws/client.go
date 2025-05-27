@@ -8,7 +8,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"strconv"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -57,6 +56,7 @@ func newWsClient(urlString, localIP, remoteIpPort string) (*websocket.Conn, erro
 func OpenWs(
 	ctx context.Context,
 	urlString string,
+	localIP, remoteIpPort string,
 	loginAndSub func(writeC chan any),
 	wsHeartFunc func(conn *websocket.Conn),
 	heartTime time.Duration,
@@ -98,12 +98,7 @@ func OpenWs(
 				return
 			case msg := <-writeC:
 				if conn != nil {
-
-					msgMap := msg.(map[string]string)
-					nowID := strconv.FormatInt(time.Now().UnixMicro(), 10) + "-" + msgMap["id"]
-					msgMap["id"] = nowID
-
-					msgByte, _ := jsoniter.Marshal(msgMap)
+					msgByte, _ := jsoniter.Marshal(msg)
 					err := conn.WriteMessage(websocket.TextMessage, msgByte)
 					if err != nil {
 						if flag {
@@ -136,7 +131,7 @@ func OpenWs(
 
 	connect := func() (err error) {
 		for i := 0; i < 3; i++ {
-			conn, err = newWsClient(urlString, "", "")
+			conn, err = newWsClient(urlString, localIP, remoteIpPort)
 			if err == nil {
 				break
 			}

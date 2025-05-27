@@ -6,6 +6,7 @@ import (
 	"marketsub/util"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/valyala/fastjson"
@@ -19,6 +20,7 @@ func wsBooktickerCallback(msg []byte, recvTime time.Time) {
 }
 
 var sendC chan any
+var side int64 = 0
 
 func sbeBooktickerCallback(bd *spot_stream.BestBidAskStreamEvent, recvTime time.Time) {
 
@@ -35,26 +37,48 @@ func sbeBooktickerCallback(bd *spot_stream.BestBidAskStreamEvent, recvTime time.
 	)
 
 	if bd.BookUpdateId%1000 == 0 {
-		params := map[string]string{
-			"id":     strconv.FormatInt(bd.BookUpdateId, 10),
-			"method": "time",
-		}
-
-		sendC <- params
+		wsApiSend(bd.BookUpdateId)
 	}
 }
 
+func wsApiSend(updateId int64) {
+
+	apiMsg := map[string]any{
+		"id": strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10),
+	}
+
+	if Config.WsAPIGetBNTime {
+		apiMsg["method"] = "time"
+	} else {
+		apiMsg["method"] = "order.place"
+
+		sideStr := "BUY"
+		if atomic.LoadInt64(&side) == 1 {
+			sideStr = "SELL"
+			atomic.StoreInt64(&side, 0)
+		} else {
+			atomic.StoreInt64(&side, 1)
+		}
+
+		params := map[string]string{
+			"symbol":    "USDCUSDT",
+			"side":      sideStr,
+			"type":      "MARKET",
+			"quantity":  "6",
+			"timestamp": strconv.FormatInt(time.Now().UnixMilli(), 10),
+		}
+		apiMsg["params"] = params
+	}
+	sendC <- apiMsg
+}
+
 func callbackWsApi(msg []byte, recvTime time.Time) {
+
+	jcdlog.LogString(jcdlog.Debug, "msg=callbackWsApi", "res="+string(msg))
+
 	data, err := fastjson.ParseBytes(msg)
 	if err != nil {
 		jcdlog.LogString(jcdlog.Error, "msg=callbackWsApi failed", "err="+err.Error())
-		return
-	}
-
-	bnTime := strconv.FormatInt(data.GetInt64("result", "serverTime"), 10)
-
-	if bnTime == "0" {
-		jcdlog.LogString(jcdlog.Debug, "msg=callbackWsApi", "res="+string(msg))
 		return
 	}
 
@@ -66,12 +90,25 @@ func callbackWsApi(msg []byte, recvTime time.Time) {
 		return
 	}
 
+	method := string(data.GetStringBytes("method"))
+	updateID := timeAddUpdateID[1]
+	startTime := timeAddUpdateID[0]
 	endTime := strconv.FormatInt(recvTime.UnixMicro(), 10)
+	bnTime := ""
+
+	if method == "time" {
+		bnTime = strconv.FormatInt(data.GetInt64("result", "serverTime"), 10)
+	} else if method == "order.place" {
+		bnTime = strconv.FormatInt(data.GetInt64("result", "transactTime"), 10)
+	} else {
+		return
+	}
 
 	jcdlog.LogString(jcdlog.Debug,
 		"msg=callbackWsApi",
-		"updateId="+timeAddUpdateID[1],
-		"startTime="+timeAddUpdateID[0],
+		"method="+method,
+		"updateId="+updateID,
+		"startTime="+startTime,
 		"endTime="+endTime,
 		"bnTime="+bnTime)
 }

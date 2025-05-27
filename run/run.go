@@ -15,13 +15,18 @@ import (
 )
 
 type cfg struct {
-	SbeTicker       bool   `yaml:"sbe_ticker"`
-	WsDepthAndTrade bool   `yaml:"ws_depth_and_trade"`
-	AllSymbols      bool   `yaml:"all_symbols"`
-	OnlySymbol      string `yaml:"only_symbol"`
-	SbeServiceIp    string `yaml:"sbe_service_ip"`
-	WsServiceIp     string `yaml:"ws_service_ip"`
-	ClientCount     int    `yaml:"client_count"`
+	SbeTicker        bool   `yaml:"sbe_ticker"`
+	WsDepthAndTrade  bool   `yaml:"ws_depth_and_trade"`
+	WsAPI            bool   `yaml:"ws_api"`
+	AllSymbols       bool   `yaml:"all_symbols"`
+	OnlySymbol       string `yaml:"only_symbol"`
+	SbeServiceIp     string `yaml:"sbe_service_ip"`
+	WsServiceIp      string `yaml:"ws_service_ip"`
+	WsAPIServiceIP   string `yaml:"wsapi_service_ip"`
+	WsAPIGetBNTime   bool   `yaml:"wsapi_get_bn_time"`
+	Ed25519ApiKey    string `yaml:"ed25519_api_key"`
+	Ed25519ApiSecret string `yaml:"ed25519_api_secret"`
+	ClientCount      int    `yaml:"client_count"`
 }
 
 var Config *cfg
@@ -30,9 +35,7 @@ func Start(ctx context.Context) {
 
 	InitConfig()
 
-	ed25519ApiKey := "qSZZOvsd3bfI40jCOpQTQc6aND8ZoFHDYFHNX1NmVQFQwcRsqASycWFFVANsawFr"
-
-	spotExchange, err := NewBinanceSpotExchange(ctx, "", ed25519ApiKey)
+	spotExchange, err := NewBinanceSpotExchange(ctx, "", Config.Ed25519ApiKey, Config.Ed25519ApiSecret)
 	if err != nil {
 		jcdlog.LogString(jcdlog.Info, "msg=NewBinanceSpotExchange err="+err.Error())
 		g.StopServer("system will stop,NewBinanceSpotExchange err=" + err.Error() + "	serverId=" + g.ServerId + "	serverIp=" + g.ServerIp)
@@ -71,6 +74,17 @@ func Start(ctx context.Context) {
 		}
 	}
 
+	if Config.WsAPI {
+		sendC, _, err = spotExchange.SubApi(Config.WsAPIServiceIP, callbackWsApi)
+		if err != nil {
+			msg := "system will stop,SubApi err=" + err.Error() +
+				"	serverId=" + g.ServerId + "	serverIp=" + g.ServerIp
+			jcdlog.LogString(jcdlog.Info, msg)
+			g.StopServer(msg)
+			return
+		}
+	}
+
 	jcdlog.LogString(jcdlog.Info, "msg=SubFastWsStreams succeed ")
 	log.Println("msg=SubFastWsStreams succeed ")
 }
@@ -85,6 +99,8 @@ func InitConfig() {
 	if err != nil {
 		panic(err)
 	}
+
+	Config.Ed25519ApiSecret = "-----BEGIN PRIVATE KEY-----\n" + Config.Ed25519ApiSecret + "\n-----END PRIVATE KEY-----"
 
 	jcdlog.LogString(jcdlog.Debug, fmt.Sprintf("msg=InitConfig cfg=%+v", Config))
 }

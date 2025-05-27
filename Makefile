@@ -1,4 +1,4 @@
-APP_NAME="marketsub-getBNTime"
+APP_NAME="marketsub"
 
 .PHONY: arm
 arm:
