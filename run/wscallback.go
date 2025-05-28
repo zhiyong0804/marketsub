@@ -47,10 +47,10 @@ func wsApiSend(updateId int64) {
 
 	if Config.WsAPIGetBNTime {
 		apiMsg["method"] = "time"
-		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-t"
+		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMicro(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-t"
 	} else {
 		apiMsg["method"] = "order.place"
-		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-o"
+		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMicro(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-o"
 
 		sideStr := "BUY"
 		if atomic.LoadInt64(&side) == 1 {
