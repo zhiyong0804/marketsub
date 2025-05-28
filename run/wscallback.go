@@ -43,14 +43,14 @@ func sbeBooktickerCallback(bd *spot_stream.BestBidAskStreamEvent, recvTime time.
 
 func wsApiSend(updateId int64) {
 
-	apiMsg := map[string]any{
-		"id": strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10),
-	}
+	apiMsg := map[string]any{}
 
 	if Config.WsAPIGetBNTime {
 		apiMsg["method"] = "time"
+		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-t"
 	} else {
 		apiMsg["method"] = "order.place"
+		apiMsg["id"] = strconv.FormatInt(time.Now().UnixMilli(), 10) + "-" + strconv.FormatInt(updateId, 10) + "-o"
 
 		sideStr := "BUY"
 		if atomic.LoadInt64(&side) == 1 {
@@ -85,20 +85,20 @@ func callbackWsApi(msg []byte, recvTime time.Time) {
 	id := string(data.GetStringBytes("id"))
 	timeAddUpdateID := strings.Split(id, "-")
 
-	if len(timeAddUpdateID) != 2 {
+	if len(timeAddUpdateID) != 3 {
 		jcdlog.LogString(jcdlog.Debug, "msg=callbackWsApi", "res="+string(msg))
 		return
 	}
 
-	method := string(data.GetStringBytes("method"))
-	updateID := timeAddUpdateID[1]
 	startTime := timeAddUpdateID[0]
+	updateID := timeAddUpdateID[1]
 	endTime := strconv.FormatInt(recvTime.UnixMicro(), 10)
 	bnTime := ""
+	method := timeAddUpdateID[2]
 
-	if method == "time" {
+	if method == "t" {
 		bnTime = strconv.FormatInt(data.GetInt64("result", "serverTime"), 10)
-	} else if method == "order.place" {
+	} else if method == "o" {
 		bnTime = strconv.FormatInt(data.GetInt64("result", "transactTime"), 10)
 	} else {
 		return
