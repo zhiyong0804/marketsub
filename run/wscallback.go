@@ -36,7 +36,7 @@ func sbeBooktickerCallback(bd *spot_stream.BestBidAskStreamEvent, recvTime time.
 		"bidQty="+util.Int64toStringWithExponent(bd.BidQty, int(bd.QtyExponent)),
 	)
 
-	if bd.BookUpdateId%1000 == 0 {
+	if bd.BookUpdateId%500 == 0 {
 		wsApiSend(bd.BookUpdateId)
 	}
 }
