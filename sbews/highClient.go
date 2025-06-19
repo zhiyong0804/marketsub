@@ -15,6 +15,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/rs/xid"
+	"golang.org/x/sys/unix"
 )
 
 /* ===================================================== 启用计分重连 ===================================================== */
@@ -200,7 +201,7 @@ func OpenWsWithIp(
 						continue
 					}
 				}
-				recvt := time.Now()
+				recvt := time.Unix(0, monotonicTime().Microseconds()*1000)
 				go callback(localIP, message, recvt)
 			}
 		} else {
@@ -225,7 +226,7 @@ func OpenWsWithIp(
 						continue
 					}
 				}
-				recvt := time.Now()
+				recvt := time.Unix(0, monotonicTime().Microseconds()*1000)
 				callback(localIP, message, recvt)
 			}
 		}
@@ -367,7 +368,8 @@ func OpenWsWithIpandID(
 						continue
 					}
 				}
-				recvt := time.Now()
+				// recvt := time.Now()
+				recvt := time.Unix(0, monotonicTime().Microseconds()*1000)
 				go callback(localIP, wsID, message, recvt)
 			}
 		} else {
@@ -392,7 +394,9 @@ func OpenWsWithIpandID(
 						continue
 					}
 				}
-				recvt := time.Now()
+				// recvt := time.Now()
+				recvt := time.Unix(0, monotonicTime().Microseconds()*1000)
+
 				callback(localIP, wsID, message, recvt)
 			}
 		}
@@ -596,4 +600,9 @@ func OpenHightSBEBestPriceWs(
 	scoresUnResetFlag.Store(true)
 
 	return nil
+}
+func monotonicTime() time.Duration {
+	ts := unix.Timespec{}
+	unix.ClockGettime(unix.CLOCK_MONOTONIC, &ts)
+	return time.Duration(ts.Sec)*time.Second + time.Duration(ts.Nsec)
 }
